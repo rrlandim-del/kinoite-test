@@ -30,16 +30,10 @@ ARG BASE_IMAGE=quay.io/fedora-ostree-desktops/kinoite:45
 ## make modifications desired in your image and install packages by modifying the build.sh script
 ## the following RUN directive does all the things required to run "build.sh" as recommended.
 
-RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
-    --mount=type=cache,dst=/var/cache \
-    --mount=type=cache,dst=/var/log \
-    --mount=type=tmpfs,dst=/tmp \
-    /ctx/build.sh && \
-rm -rf /run/dnf /var/lib/dnf/repos /var/lib/rpm-state /run/selinux-policy /var/lib/pcp && \
-    find /boot -mindepth 1 -delete
+
 RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
 dnf5 install -y  \
-      /ctx/*.rpm \
+      /ctx/texlive*.rpm \
       kile okular dkms
 FROM ${BASE_IMAGE} AS zfs-builder
 RUN KERNEL_VERSION=$(rpm -q --qf '%{VERSION}-%{RELEASE}.%{ARCH}\n' kernel | head -n 1) && \
