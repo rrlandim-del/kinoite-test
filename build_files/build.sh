@@ -11,6 +11,8 @@ cp -avf "/ctx/system_files"/. /
 # RPMfusion repos are available by default in ublue main images
 # List of rpmfusion packages can be found here:
 # https://mirrors.rpmfusion.org/mirrorlist?path=free/fedora/updates/43/x86_64/repoview/index.html&protocol=https&redirect=1
+dnf5 install -y /tmp/zfs-rpms/zfs-*.rpm /tmp/zfs-rpms/kmod-zfs-*.rpm /tmp/zfs-rpms/lib*.rpm
+
 
 # this installs a package from fedora repos
 dnf5 install -y rclone yad inotify-tools
