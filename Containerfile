@@ -4,7 +4,7 @@ COPY build_files /
 COPY system_files /system_files
 
 # Base Image
-FROM quay.io/fedora-ostree-desktops/kinoite:45
+ARG BASE_IMAGE=quay.io/fedora-ostree-desktops/kinoite:45
 ## Other possible base images include:
 # FROM ghcr.io/ublue-os/bazzite:testing
 # FROM ghcr.io/ublue-os/aurora:stable
@@ -41,10 +41,27 @@ RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
 dnf5 install -y  \
       /ctx/*.rpm \
       kile okular dkms
+FROM ${BASE_IMAGE} AS zfs-builder
 RUN KERNEL_VERSION=$(rpm -q --qf '%{VERSION}-%{RELEASE}.%{ARCH}\n' kernel | head -n 1) && \
-dnf5  install -y kernel-devel-${KERNEL_VERSION} && \
-dkms autoinstall -k ${KERNEL_VERSION} && \
-depmod -a ${KERNEL_VERSION}
+dnf install -y \
+      git gcc make autoconf automake libtool rpm-build kernel-rpm-macros \
+      kernel-devel-${KERNEL_VERSION} elfutils-libelf-devel zlib-devel \
+      libuuid-devel libblkid-devel openssl-devel libtirpc-devel \
+      libaio-devel libattr-devel libudev-devel python3-devel \
+      python3-setuptools python3-cffi python3-packaging libffi-devel && \
+    git clone  https://github.com/openzfs/zfs.git /tmp/zfs && \
+    cd /tmp/zfs && \
+    ./autogen.sh && \
+    ./configure --with-linux=/usr/src/kernels/${KERNEL_VERSION} && \
+    make -j$(nproc) rpm-utils rpm-kmod && \
+    mkdir -p /rpms && \
+    cp /tmp/zfs/*.rpm /rpms/
+FROM ${BASE_IMAGE}
+COPY build.sh /tmp/build.sh
+RUN --mount=type=bind,from=zfs-builder,source=/rpms,target=/tmp/zfs-rpms \
+    chmod +x /tmp/build.sh && /tmp/build.sh && rm -f /tmp/build.sh
+
+
 RUN dnf5 clean all && \
     rm -rf /run/dnf /var/lib/dnf/repos /var/lib/rpm-state /run/selinux-policy /var/lib/pcp /tmp/* \
     /var/cache/* /var/log/* /var/lib/dnf/*
