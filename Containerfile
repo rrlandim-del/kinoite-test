@@ -1,8 +1,8 @@
 # Allow build scripts to be referenced without being copied into the final image
-FROM scratch AS ctx
-COPY build_files /
-COPY system_files /system_files
-FROM quay.io/fedora-ostree-desktops/kinoite:45
+#FROM scratch AS ctx
+#COPY build_files /
+#COPY system_files /system_files
+#FROM quay.io/fedora-ostree-desktops/kinoite:45
 # Base Image
 ARG BASE_IMAGE=quay.io/fedora-ostree-desktops/kinoite:45
 ## Other possible base images include:
@@ -31,10 +31,10 @@ ARG BASE_IMAGE=quay.io/fedora-ostree-desktops/kinoite:45
 ## the following RUN directive does all the things required to run "build.sh" as recommended.
 
 
-RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
-dnf5 install -y  \
-      /ctx/texlive*.rpm \
-      kile okular dkms
+#RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
+#dnf5 install -y  \
+  #    /ctx/texlive*.rpm \
+  #    kile okular dkms
 FROM ${BASE_IMAGE} AS zfs-builder
 RUN KERNEL_VERSION=$(rpm -q --qf '%{VERSION}-%{RELEASE}.%{ARCH}\n' kernel | head -n 1) && \
 dnf install -y \
