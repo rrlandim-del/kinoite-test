@@ -2,7 +2,7 @@
 FROM scratch AS ctx
 COPY build_files /
 COPY system_files /system_files
-
+FROM quay.io/fedora-ostree-desktops/kinoite:45
 # Base Image
 ARG BASE_IMAGE=quay.io/fedora-ostree-desktops/kinoite:45
 ## Other possible base images include:
