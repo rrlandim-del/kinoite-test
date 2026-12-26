@@ -42,7 +42,7 @@ dnf install -y \
       kernel-devel-${KERNEL_VERSION} elfutils-libelf-devel zlib-devel \
       libuuid-devel libblkid-devel openssl-devel libtirpc-devel \
       libaio-devel libattr-devel libudev-devel python3-devel \
-      python3-setuptools python3-cffi python3-packaging libffi-devel && \
+      python3-setuptools python3-cffi python3-packaging libffi-devel ncompress && \
     git clone  https://github.com/openzfs/zfs.git /tmp/zfs && \
     cd /tmp/zfs && \
     ./autogen.sh && \
