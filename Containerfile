@@ -50,8 +50,8 @@ dnf install -y \
     make -j$(nproc) rpm-utils rpm-kmod && \
     mkdir -p /rpms && \
     cp /tmp/zfs/*.rpm /rpms/
-FROM ${BASE_IMAGE}
-COPY build.sh /tmp/build.sh
+FROM scratch
+COPY build_files/build.sh build_files/texlive*.rpm /tmp/build.sh
 RUN --mount=type=bind,from=zfs-builder,source=/rpms,target=/tmp/zfs-rpms \
     chmod +x /tmp/build.sh && /tmp/build.sh && rm -f /tmp/build.sh
 
