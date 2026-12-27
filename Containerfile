@@ -54,15 +54,15 @@ dnf install -y \
 #COPY build_files/build.sh build_files/texlive*.rpm /rpms/
 FROM quay.io/fedora-ostree-desktops/kinoite:45
 RUN --mount=type=bind,from=zfs-builder,source=/rpms,target=/tmp/zfs-rpms \
-dnf5 install -y /tmp/zfs-rpms/zfs-*.rpm /tmp/zfs-rpms/kmod-zfs-*.rpm /tmp/zfs-rpms/lib*.rpm &&
+dnf5 install -y /tmp/zfs-rpms/zfs-*.rpm /tmp/zfs-rpms/kmod-zfs-*.rpm /tmp/zfs-rpms/lib*.rpm
 # Rebuild module dependencies and initramfs for the installed kernel
-KERNEL_VERSION=$(rpm -q --qf '%{VERSION}-%{RELEASE}.%{ARCH}\n' kernel | head -n 1) &&
+RUN KERNEL_VERSION=$(rpm -q --qf '%{VERSION}-%{RELEASE}.%{ARCH}\n' kernel | head -n 1) &&
 dkms autoinstall -k "${KERNEL_VERSION}" &&
-depmod -a "${KERNEL_VERSION}" &&
+depmod -a "${KERNEL_VERSION}" 
 
 
 # this installs a package from fedora repos
-dnf5 install -y rclone yad inotify-tools &&
+RUN dnf5 install -y rclone yad inotify-tools
 
 
 RUN dnf5 clean all && \
