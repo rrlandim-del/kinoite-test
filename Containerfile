@@ -50,11 +50,19 @@ dnf install -y \
     make -j$(nproc) rpm-utils rpm-kmod && \
     mkdir -p /rpms && \
     cp /tmp/zfs/*.rpm /rpms/
-FROM scratch
-COPY build_files/build.sh build_files/texlive*.rpm /rpms/
+#FROM scratch
+#COPY build_files/build.sh build_files/texlive*.rpm /rpms/
 FROM ${BASE_IMAGE}
 RUN --mount=type=bind,from=zfs-builder,source=/rpms,target=/tmp/zfs-rpms \
-    sh /tmp/zfs-rpms/build.sh && rm -f /tmp/zfs-rpms/build.sh
+dnf5 install -y /tmp/zfs-rpms/zfs-*.rpm /tmp/zfs-rpms/kmod-zfs-*.rpm /tmp/zfs-rpms/lib*.rpm
+# Rebuild module dependencies and initramfs for the installed kernel
+KERNEL_VERSION=$(rpm -q --qf '%{VERSION}-%{RELEASE}.%{ARCH}\n' kernel | head -n 1)
+dkms autoinstall -k "${KERNEL_VERSION}"
+depmod -a "${KERNEL_VERSION}"
+
+
+# this installs a package from fedora repos
+dnf5 install -y rclone yad inotify-tools
 
 
 RUN dnf5 clean all && \
