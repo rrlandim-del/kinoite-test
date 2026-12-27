@@ -2,7 +2,7 @@
 #FROM scratch AS ctx
 #COPY build_files /
 #COPY system_files /system_files
-#FROM quay.io/fedora-ostree-desktops/kinoite:45
+FROM quay.io/fedora-ostree-desktops/kinoite:45
 # Base Image
 ARG BASE_IMAGE=quay.io/fedora-ostree-desktops/kinoite:45
 ## Other possible base images include:
@@ -52,17 +52,16 @@ dnf install -y \
     cp /tmp/zfs/*.rpm /rpms/
 #FROM scratch
 #COPY build_files/build.sh build_files/texlive*.rpm /rpms/
-FROM ${BASE_IMAGE}
 RUN --mount=type=bind,from=zfs-builder,source=/rpms,target=/tmp/zfs-rpms \
-dnf5 install -y /tmp/zfs-rpms/zfs-*.rpm /tmp/zfs-rpms/kmod-zfs-*.rpm /tmp/zfs-rpms/lib*.rpm
+dnf5 install -y /tmp/zfs-rpms/zfs-*.rpm /tmp/zfs-rpms/kmod-zfs-*.rpm /tmp/zfs-rpms/lib*.rpm &&
 # Rebuild module dependencies and initramfs for the installed kernel
-KERNEL_VERSION=$(rpm -q --qf '%{VERSION}-%{RELEASE}.%{ARCH}\n' kernel | head -n 1)
-dkms autoinstall -k "${KERNEL_VERSION}"
-depmod -a "${KERNEL_VERSION}"
+KERNEL_VERSION=$(rpm -q --qf '%{VERSION}-%{RELEASE}.%{ARCH}\n' kernel | head -n 1) &&
+dkms autoinstall -k "${KERNEL_VERSION}" &&
+depmod -a "${KERNEL_VERSION}" &&
 
 
 # this installs a package from fedora repos
-dnf5 install -y rclone yad inotify-tools
+dnf5 install -y rclone yad inotify-tools &&
 
 
 RUN dnf5 clean all && \
