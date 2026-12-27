@@ -2,7 +2,7 @@
 #FROM scratch AS ctx
 #COPY build_files /
 #COPY system_files /system_files
-FROM quay.io/fedora-ostree-desktops/kinoite:45
+
 # Base Image
 ARG BASE_IMAGE=quay.io/fedora-ostree-desktops/kinoite:45
 ## Other possible base images include:
@@ -52,6 +52,7 @@ dnf install -y \
     cp /tmp/zfs/*.rpm /rpms/
 #FROM scratch
 #COPY build_files/build.sh build_files/texlive*.rpm /rpms/
+FROM quay.io/fedora-ostree-desktops/kinoite:45
 RUN --mount=type=bind,from=zfs-builder,source=/rpms,target=/tmp/zfs-rpms \
 dnf5 install -y /tmp/zfs-rpms/zfs-*.rpm /tmp/zfs-rpms/kmod-zfs-*.rpm /tmp/zfs-rpms/lib*.rpm &&
 # Rebuild module dependencies and initramfs for the installed kernel
