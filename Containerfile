@@ -49,7 +49,8 @@ dnf install -y \
     ./configure --with-linux=/usr/src/kernels/${KERNEL_VERSION} && \
     make -j$(nproc) rpm-utils rpm-kmod && \
     mkdir -p /rpms && \
-    cp /tmp/zfs/*.rpm /rpms/
+    cp /tmp/zfs/*.rpm /rpms/ && \
+    rm -f /rmps/*.src.rpm
 #FROM scratch
 #COPY build_files/build.sh build_files/texlive*.rpm /rpms/
 FROM quay.io/fedora-ostree-desktops/kinoite:45
