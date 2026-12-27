@@ -52,8 +52,9 @@ dnf install -y \
     cp /tmp/zfs/*.rpm /rpms/
 FROM scratch
 COPY build_files/build.sh build_files/texlive*.rpm /tmp/
+FROM ${BASE_IMAGE}
 RUN --mount=type=bind,from=zfs-builder,source=/rpms,target=/tmp/zfs-rpms \
-    chmod +x /tmp/build.sh && /tmp/build.sh && rm -f /tmp/build.sh
+    sh /tmp/build.sh && rm -f /tmp/build.sh
 
 
 RUN dnf5 clean all && \
