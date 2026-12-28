@@ -58,8 +58,9 @@ FROM quay.io/fedora-ostree-desktops/kinoite:45
 RUN --mount=type=bind,from=zfs-builder,source=/rpms,target=/tmp/zfs-rpms \
 dnf5 install -y --nogpgcheck /tmp/zfs-rpms/*.rpm
 # Rebuild module dependencies and initramfs for the installed kernel
-RUN KERNEL_VERSION=$(rpm -q --qf '%{VERSION}-%{RELEASE}.%{ARCH}\n' kernel | head -n 1) &&
-dkms autoinstall -k "${KERNEL_VERSION}" &&
+RUN KERNEL_VERSION=$(rpm -q --qf '%{VERSION}-%{RELEASE}.%{ARCH}\n' kernel | head -n 1) && \
+dnf5  install -y dkms kernel-devel-${KERNEL_VERSION} && \
+dkms autoinstall -k "${KERNEL_VERSION}" && \
 depmod -a "${KERNEL_VERSION}" 
 
 
