@@ -60,7 +60,7 @@ dnf5 install -y --nogpgcheck /tmp/zfs-rpms/*.rpm
 # Rebuild module dependencies and initramfs for the installed kernel
 RUN KERNEL_VERSION=$(rpm -q --qf '%{VERSION}-%{RELEASE}.%{ARCH}\n' kernel | head -n 1) && \
 dnf5  install -y dkms kernel-devel-${KERNEL_VERSION} && \
-dkms autoinstall -k "${KERNEL_VERSION}" && \
+dkms autoinstall -k "${KERNEL_VERSION}" --force && \
 depmod -a "${KERNEL_VERSION}" 
 
 
