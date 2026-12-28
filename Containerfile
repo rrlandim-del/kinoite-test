@@ -47,10 +47,10 @@ dnf install -y \
     cd /tmp/zfs && \
     ./autogen.sh && \
     ./configure --with-linux=/usr/src/kernels/${KERNEL_VERSION} && \
-    make -j$(nproc) rpm-utils rpm-kmod && \
+    make -j$(nproc) rpm && \
     mkdir -p /rpms && \
     cp /tmp/zfs/*.rpm /rpms/ && \
-    rm -f /rpms/*.src.rpm /rpms/*debug*.rpm
+    rm -f /rpms/*.src.rpm /rpms/*debug*.rpm /rpms/zfs-test-*.rpm
 
 #FROM scratch
 #COPY build_files/build.sh build_files/texlive*.rpm /rpms/
