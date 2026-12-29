@@ -32,11 +32,6 @@ jobs:
 
     steps:
     - name: Build e Push da Imagem OCI
-      uses: docker/build-push-action@v6
-      with:
-      context: .
-      push: true
-      tags: ghcr.io/seu-usuario/kinoite-zfs:latest
       secrets: |
             "mok_priv=${{ env.MOK_PRIV }}"
             "mok_pem=${{ env.MOK_PEM }}"
