@@ -68,11 +68,11 @@ jobs:
       - name: Write MOK private key to runner disk
         run: |
          install -m 600 /dev/null /tmp/mok.priv
-         printf '%s\n' "${{ secrets.MOK_PRIV }}" > /tmp/mok.priv
+         cat "${{ secrets.MOK_PRIV }}" > /tmp/mok.priv
       - name: Write MOK pem to runner disk
         run: |
          install -m 600 /dev/null /tmp/mok.pem
-         printf '%s\n' "${{ secrets.MOK_PEM }}" > /tmp/mok.pem
+         cat "${{ secrets.MOK_PEM }}" > /tmp/mok.pem
       # This actually builds the container image
       - name: Build Image
         id: build-image
