@@ -59,12 +59,14 @@ RUN --mount=type=bind,from=zfs-builder,source=/rpms,target=/tmp/zfs-rpms \
 dnf5 install -y --nogpgcheck /tmp/zfs-rpms/*.rpm
 # Rebuild module dependencies and initramfs for the installed kernel
 RUN KERNEL_VERSION=$(rpm -q --qf '%{VERSION}-%{RELEASE}.%{ARCH}\n' kernel | head -n 1) && \
+ZFS_VERSION=$(rpm -q --qf '%{VERSION}\n' zfs-dkms) && \
 mkdir -p /etc/dkms && \
 printf "mok_signing_key=/tmp/mok.priv\nmok_certificate=/tmp/mok.pem\n" > /etc/dkms/framework.conf && \
-dkms install -k "${KERNEL_VERSION}" --force && \
+dkms install -m zfs -v "${ZFS_VERSION}" -k "${KERNEL_VERSION}" && 
 rm -f /etc/dkms/framework.conf && \
 depmod -a "${KERNEL_VERSION}" 
-
+RUN KERNEL_VERSION=$(rpm -q --qf '%{VERSION}-%{RELEASE}.%{ARCH}\n' kernel-core) && \
+    dracut --no-hostonly --kver "${KERNEL_VERSION}" --reproducible -v --add ostree -f "/lib/modules/${KERNEL_VERSION}/initramfs.img"
 
 # this installs a package from fedora repos
 RUN dnf5 install -y rclone yad inotify-tools
