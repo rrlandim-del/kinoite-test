@@ -65,18 +65,15 @@ jobs:
           # Lowercase the image uri https://github.com/macbre/push-to-ghcr/issues/12
           echo "IMAGE_REGISTRY=${IMAGE_REGISTRY,,}" >> ${GITHUB_ENV}
           echo "IMAGE_NAME=${IMAGE_NAME,,}" >> ${GITHUB_ENV}
-      - name: Write MOK private key to runner disk
-        env:
-          MY_SECRET: ${{ secrets.MOK_PRIV }}
-        run: |
-           printf "%s\n" "$MY_SECRET" > /tmp/mok.priv
-           chmod 600 /tmp/mok.priv
-      - name: Write MOK pem key to runner disk
-        env:
-          MY_SECRET: ${{ secrets.MOK_PEM }}
-        run: |
-           printf "%s\n" "$MY_SECRET" > /tmp/mok.priv
-           chmod 600 /tmp/mok.priv
+      - name: Build e Push da Imagem OCI
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: ghcr.io/rrlandim-del/kinoite-zfs:latest
+          secrets: |
+            "mok_priv=${{ secrets.MOK_PRIV }}"
+            "mok_pem=${{ secrets.MOK_PEM }}"
       # This actually builds the container image
       - name: Build Image
         id: build-image
