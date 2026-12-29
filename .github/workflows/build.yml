@@ -31,6 +31,15 @@ jobs:
       id-token: write
 
     steps:
+    - name: Build e Push da Imagem OCI
+      uses: docker/build-push-action@v6
+      with:
+      context: .
+      push: true
+      tags: ghcr.io/seu-usuario/kinoite-zfs:latest
+      secrets: |
+            "mok_priv=${{ env.MOK_PRIV }}"
+            "mok_pem=${{ env.MOK_PEM }}"
       # These stage versions are pinned by https://github.com/renovatebot/renovate
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
