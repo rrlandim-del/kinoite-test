@@ -62,7 +62,7 @@ RUN KERNEL_VERSION=$(rpm -q --qf '%{VERSION}-%{RELEASE}.%{ARCH}\n' kernel | head
 ZFS_VERSION=$(rpm -q --qf '%{VERSION}\n' zfs-dkms) && \
 mkdir -p /etc/dkms && \
 printf "mok_signing_key=/tmp/mok.priv\nmok_certificate=/tmp/mok.pem\n" > /etc/dkms/framework.conf && \
-dkms install -m zfs -v "${ZFS_VERSION}" -k "${KERNEL_VERSION}" && \
+dkms install -m zfs -v "${ZFS_VERSION}" -k "${KERNEL_VERSION}" --force && \
 rm -f /etc/dkms/framework.conf && \
 depmod -a "${KERNEL_VERSION}" 
 RUN KERNEL_VERSION=$(rpm -q --qf '%{VERSION}-%{RELEASE}.%{ARCH}\n' kernel-core) && \
