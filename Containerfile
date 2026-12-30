@@ -55,12 +55,11 @@ dnf install -y \
 #FROM scratch
 #COPY build_files/build.sh build_files/texlive*.rpm /rpms/
 FROM quay.io/fedora-ostree-desktops/kinoite:45
-RUN --mount=type=secret,id=mok_priv,target=/tmp/mok.priv \
---mount=type=secret,id=mok_pem,target=/tmp/mok.pem
 RUN --mount=type=bind,from=zfs-builder,source=/rpms,target=/tmp/zfs-rpms \
 dnf5 install -y --nogpgcheck /tmp/zfs-rpms/*.rpm
-# Rebuild module dependencies and initramfs for the installed kernel
-RUN KERNEL_VERSION=$(rpm -q --qf '%{VERSION}-%{RELEASE}.%{ARCH}\n' kernel | head -n 1) && \
+RUN --mount=type=secret,id=mok_priv,target=/tmp/mok.priv \
+--mount=type=secret,id=mok_pem,target=/tmp/mok.pem \
+KERNEL_VERSION=$(rpm -q --qf '%{VERSION}-%{RELEASE}.%{ARCH}\n' kernel | head -n 1) && \
 ZFS_VERSION=$(rpm -q --qf '%{VERSION}\n' zfs-dkms) && \
 mkdir -p /etc/dkms && \
 printf "mok_signing_key=/tmp/mok.priv\nmok_certificate=/tmp/mok.pem\n" > /etc/dkms/framework.conf && \
