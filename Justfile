@@ -99,6 +99,13 @@ build $target_image=image_name $tag=default_tag:
     set -euox pipefail
 
     BUILD_ARGS=()
+    if [[ -n "${MOK_PRIV:-}" ]]; then
+        BUILD_ARGS+=("--secret" "id=mok_priv,env=MOK_PRIV")
+    fi
+    if [[ -n "${MOK_PEM:-}" ]]; then
+        BUILD_ARGS+=("--secret" "id=mok_pem,env=MOK_PEM")
+    fi
+
     LABELS=()
     if [[ -z "$(git status -s)" ]]; then
         GIT_SHA=$(git rev-parse --short HEAD)
