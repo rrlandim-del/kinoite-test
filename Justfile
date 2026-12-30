@@ -158,8 +158,6 @@ rechunk $target_image=image_name $tag=default_tag:
       -v "${CHUNKAH_OUTPUT_DIR}:/run/out:Z" \
       quay.io/coreos/chunkah:latest \
       build \
-      --secret id=mok_priv,env=MOK_PRIV \
-      --secret id=mok_pem,env=MOK_PEM \
       --verbose \
       --compressed \
       --max-layers 128 \
