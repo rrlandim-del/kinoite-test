@@ -39,17 +39,12 @@ RUN dnf install -y rpm-build dnf5-plugins && \
     mkdir -p /texlive && \
     cp /tmp/texlive-dummy-*.noarch.rpm /texlive/
 
-# --- Stage 2: Final Image ---
-#FROM quay.io/fedora-ostree-desktops/kinoite:45
+FROM quay.io/fedora-ostree-desktops/kinoite:45 AS mok-der
+COPY MOK.der /tmp/MOK.der
+RUN mkdir -p /mok_tmp && \
+cp /tmp/MOK.der /mok_tmp/
 
-# Install texlive-dummy first so subsequent packages (e.g., Kile) don't pull distro TeX Live
 
-
-
-#RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
-#dnf5 install -y  \
-  #    /ctx/texlive*.rpm \
-  #    kile okular dkms
 FROM ${BASE_IMAGE} AS zfs-builder
 RUN KERNEL_VERSION=$(rpm -q --qf '%{VERSION}-%{RELEASE}.%{ARCH}\n' kernel | head -n 1) && \
 dnf install -y \
@@ -67,8 +62,6 @@ dnf install -y \
     cp /tmp/zfs/*.rpm /rpms/ && \
     rm -f /rpms/*.src.rpm /rpms/*debug*.rpm /rpms/zfs-test-*.rpm
 
-#FROM scratch
-#COPY build_files/build.sh build_files/texlive*.rpm /rpms/
 FROM quay.io/fedora-ostree-desktops/kinoite:45
 RUN --mount=type=bind,from=zfs-builder,source=/rpms,target=/tmp/zfs-rpms \
 dnf5 install -y --nogpgcheck /tmp/zfs-rpms/*.rpm
@@ -84,8 +77,11 @@ depmod -a "${KERNEL_VERSION}"
 RUN --mount=type=bind,from=texlive-dummy-builder,source=/texlive,target=/tmp/texlive \
 dnf install -y /tmp/texlive/texlive-dummy-*.noarch.rpm && \
 dnf install -y --setopt=install_weak_deps=False kile okular && \
-rm -f /tmp/texlive-dummy-*.noarch.rpm && \
+rm -f /tmp/texlive/texlive-dummy-*.noarch.rpm && \
 dnf clean all
+RUN --mount=type=bind,from=mok-der,source=/mok_tmp, target=/tmp/mok \
+mkdir -p /etc/pki/akmods/certs && \
+cp /tmp/mok/MOK.der /etc/pki/akmods/certs/
 # this installs a package from fedora repos
 RUN dnf5 install -y rclone  inotify-tools python3-pyqt6 libxcrypt-compat
 
