@@ -37,19 +37,19 @@ COPY build-texlive-dummy.sh /tmp/build-texlive-dummy.sh
 RUN dnf install -y rpm-build dnf5-plugins && \
     chmod +x /tmp/build-texlive-dummy.sh && \
     cd /tmp && \
-    ./build-texlive-dummy.sh
+    ./build-texlive-dummy.sh && \
+    mkdir -p /texlive && \
+    cp /tmp/texlive-dummy-*.noarch.rpm /texlive/
 
 # --- Stage 2: Final Image ---
 FROM quay.io/fedora-ostree-desktops/kinoite:45
 
-# Copy only the compiled noarch RPM from the builder stage
-COPY --from=texlive-dummy-builder /tmp/texlive-dummy-*.noarch.rpm /tmp/
-
 # Install texlive-dummy first so subsequent packages (e.g., Kile) don't pull distro TeX Live
-RUN dnf install -y /tmp/texlive-dummy-*.noarch.rpm && \
-    dnf install -y --setopt=install_weak_deps=False kile okular && \
-    rm -f /tmp/texlive-dummy-*.noarch.rpm && \
-    dnf clean all
+RUN --mount=type=bind,from=texlive-dummy-builder,source=/texlive,target=/tmp/texlive \
+dnf install -y /tmp/texlive/texlive-dummy-*.noarch.rpm && \
+dnf install -y --setopt=install_weak_deps=False kile okular && \
+rm -f /tmp/texlive-dummy-*.noarch.rpm && \
+dnf clean all
 
 
 #RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
@@ -91,7 +91,7 @@ RUN KERNEL_VERSION=$(rpm -q --qf '%{VERSION}-%{RELEASE}.%{ARCH}\n' kernel-core) 
     dracut --no-hostonly --kver "${KERNEL_VERSION}" --reproducible -v --add ostree -f "/lib/modules/${KERNEL_VERSION}/initramfs.img"
 
 # this installs a package from fedora repos
-RUN dnf5 install -y rclone  inotify-tools
+RUN dnf5 install -y rclone  inotify-tools python3-pyqt6
 
 
 RUN dnf5 clean all && \
