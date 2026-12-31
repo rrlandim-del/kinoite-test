@@ -87,7 +87,7 @@ dnf install -y --setopt=install_weak_deps=False kile okular && \
 rm -f /tmp/texlive-dummy-*.noarch.rpm && \
 dnf clean all
 # this installs a package from fedora repos
-RUN dnf5 install -y rclone  inotify-tools python3-pyqt6
+RUN dnf5 install -y rclone  inotify-tools python3-pyqt6 libxcrypt-compat
 
 
 RUN dnf5 clean all && \
