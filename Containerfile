@@ -81,8 +81,6 @@ printf "mok_signing_key=/tmp/mok.priv\nmok_certificate=/tmp/mok.pem\n" > /etc/dk
 dkms install -m zfs -v "${ZFS_VERSION}" -k "${KERNEL_VERSION}" --force && \
 rm -f /etc/dkms/framework.conf && \
 depmod -a "${KERNEL_VERSION}" 
-RUN KERNEL_VERSION=$(rpm -q --qf '%{VERSION}-%{RELEASE}.%{ARCH}\n' kernel-core) && \
-    dracut --no-hostonly --kver "${KERNEL_VERSION}" --reproducible -v --add ostree -f "/lib/modules/${KERNEL_VERSION}/initramfs.img"
 RUN --mount=type=bind,from=texlive-dummy-builder,source=/texlive,target=/tmp/texlive \
 dnf install -y /tmp/texlive/texlive-dummy-*.noarch.rpm && \
 dnf install -y --setopt=install_weak_deps=False kile okular && \
