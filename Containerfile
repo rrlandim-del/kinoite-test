@@ -77,7 +77,7 @@ depmod -a "${KERNEL_VERSION}"
 RUN --mount=type=bind,from=texlive-dummy-builder,source=/texlive,target=/tmp/texlive \
 dnf install -y /tmp/texlive/texlive-dummy-*.noarch.rpm && \
 dnf install -y --setopt=install_weak_deps=False kile okular && \
-rm -f /tmp/texlive/texlive-dummy-*.noarch.rpm && \
+rm -f /tmp/texlive-dummy-*.noarch.rpm && \
 dnf clean all
 RUN --mount=type=bind,from=mok-der,source=/mok_tmp, target=/tmp/mok \
 mkdir -p /etc/pki/akmods/certs && \
