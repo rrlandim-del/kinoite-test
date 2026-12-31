@@ -79,7 +79,7 @@ dnf install -y /tmp/texlive/texlive-dummy-*.noarch.rpm && \
 dnf install -y --setopt=install_weak_deps=False kile okular && \
 rm -f /tmp/texlive-dummy-*.noarch.rpm && \
 dnf clean all
-RUN --mount=type=bind,from=mok-der,source=/mok_tmp, target=/tmp/mok \
+RUN --mount=type=bind,from=mok-der,source=/mok_tmp,target=/tmp/mok \
 mkdir -p /etc/pki/akmods/certs && \
 cp /tmp/mok/MOK.der /etc/pki/akmods/certs/
 # this installs a package from fedora repos
